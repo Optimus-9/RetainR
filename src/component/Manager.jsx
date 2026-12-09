@@ -2,7 +2,7 @@ import React from "react";
 import { useRef, useState, useEffect } from "react";
 import { v4 as uuidv4 } from "uuid";
 
-const Manager = () => {
+const Manager = ({ user, token, onLogout }) => {
   const ref = useRef();
   const passref = useRef();
   const [visible, setVisible] = useState({});
@@ -13,10 +13,36 @@ const Manager = () => {
     id: null,
   });
   const [blur, setBlur] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const getSafeUrl = (site) => {
+    if (typeof site !== "string") return null;
+    const trimmed = site.trim();
+    if (!trimmed || trimmed.startsWith("//")) return null;
+    const candidate = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.href;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  };
 
   const getpassword = async () => {
+    if (!token) return;
     try {
-      let request = await fetch("/api/passwords");
+      let request = await fetch("/api/passwords", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (request.status === 401) {
+        onLogout?.();
+        return;
+      }
       if (!request.ok) {
         throw new Error(`HTTP error ${request.status}`);
       }
@@ -30,8 +56,10 @@ const Manager = () => {
   };
 
   useEffect(() => {
-    getpassword();
-  }, []);
+    if (token) {
+      getpassword();
+    }
+  }, [token]);
 
   const showpassword = () => {
     if (passref.current.type === "password") {
@@ -44,37 +72,49 @@ const Manager = () => {
     setVisible(visible===id?null:id);
   };
   const savepassword = async () => {
+    if (saving) return;
     if (
-      form.site.length > 3 &&
-      form.username.length > 3 &&
-      form.password.length > 3
+      form.site.trim().length > 3 &&
+      form.username.trim().length > 3 &&
+      form.password.trim().length > 3
     ) {
-      let record = { ...form, id: form.id || uuidv4() };
+      let record = {
+        ...form,
+        site: form.site.trim(),
+        username: form.username.trim(),
+        id: form.id || uuidv4(),
+      };
       delete record._id;
+      setSaving(true);
       try {
-        if (form.id) {
-          let delResponse = await fetch("/api/passwords", {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: form.id }),
-          });
-          if (!delResponse.ok) {
-            throw new Error(`Delete failed with status ${delResponse.status}`);
-          }
-        }
         let saveResponse = await fetch("/api/passwords", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
           body: JSON.stringify(record),
         });
+        if (saveResponse.status === 401) {
+          onLogout?.();
+          return;
+        }
         if (!saveResponse.ok) {
           throw new Error(`Save failed with status ${saveResponse.status}`);
         }
-        setPasswordarray([...passwordarray, record]);
+        setPasswordarray((prev) => {
+          const exists = prev.some((item) => item.id === record.id);
+          if (exists) {
+            return prev.map((item) => (item.id === record.id ? record : item));
+          }
+          return [...prev, record];
+        });
         setform({ site: "", username: "", password: "" });
       } catch (error) {
         console.error("Failed to save password:", error);
         alert("ERROR: password not saved to database");
+      } finally {
+        setSaving(false);
       }
     } else {
       alert("ERROR: password not saved");
@@ -94,9 +134,16 @@ const Manager = () => {
     try {
       let delResponse = await fetch("/api/passwords", {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ id }),
       });
+      if (delResponse.status === 401) {
+        onLogout?.();
+        return;
+      }
       if (!delResponse.ok) {
         throw new Error(`Delete failed with status ${delResponse.status}`);
       }
@@ -113,8 +160,9 @@ const Manager = () => {
   };
 
   const editpassword = (id) => {
-    setform({ ...passwordarray.filter((i) => i.id === id)[0], id: id });
-    setPasswordarray(passwordarray.filter((i) => i.id != id));
+    const target = passwordarray.find((i) => i.id === id);
+    if (!target) return;
+    setform({ ...target, id: id });
   };
 
   const handlechange = (e) => {
@@ -179,6 +227,7 @@ const Manager = () => {
           </div>
           <button
             onClick={savepassword}
+            disabled={saving}
             className="flex gap-2 justify-center items-center bg-green-500/50 backdrop-blur-md rounded-full px-6 py-2 w-fit hover:bg-green-500/70 border border-white/50 shadow-lg transition-all font-semibold"
           >
             <lord-icon
@@ -211,20 +260,25 @@ const Manager = () => {
                 </thead>
                 <tbody className="divide-y divide-white/30">
                   {passwordarray.map((item) => {
+                    const safeHref = getSafeUrl(item.site);
                     return (
                       <tr
                         key={item.id}
                         className="hover:bg-white/30 transition-all text-slate-800"
                       >
                         <td className="text-center w-32 py-3 px-2 border-r border-white/30">
-                          <a
-                            href={item.site}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="hover:underline"
-                          >
-                            {item.site}
-                          </a>
+                          {safeHref ? (
+                            <a
+                              href={safeHref}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="hover:underline"
+                            >
+                              {item.site}
+                            </a>
+                          ) : (
+                            <span>{item.site}</span>
+                          )}
                         </td>
                         <td className="text-center w-32 py-3 px-2 border-r border-white/30">
                           {item.username}
