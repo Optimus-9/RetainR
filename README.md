@@ -89,7 +89,6 @@ Create a local `.env` file in the project root (or use the existing `api/.env` l
 ```dotenv
 MONGO_URI=mongodb+srv://<db-user>:<db-password>@<cluster-host>/
 JWT_SECRET=<your-jwt-secret>
-VAULT_SECRET=<your-vault-encryption-secret>
 ```
 
 For a new vault, generate separate strong random secrets using the following command twice:
