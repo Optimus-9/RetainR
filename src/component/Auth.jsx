@@ -98,10 +98,10 @@ const Login = ({ onLoginSuccess }) => {
   };
   return (
     <>
-      <div className="bg-gradient-to-br from-green-400 via-emerald-100 to-teal-400 min-h-screen flex justify-center items-center">
-        <section className="w-[70%] min-h-[80vh] flex flex-col items-center">
+      <div className="bg-gradient-to-br from-green-400 via-emerald-100 to-teal-400 min-h-screen flex justify-center items-center px-4 py-6 sm:p-0">
+        <section className="w-full max-w-md md:max-w-none md:w-[70%] min-h-[80vh] flex flex-col items-center">
           <h1 className="text-4xl my-5 font-bold text-center drop-shadow-md">
-            <div className="logo font-bold text-slate-800 text-5xl">
+            <div className="logo font-bold text-slate-800 text-3xl sm:text-4xl md:text-5xl whitespace-nowrap">
               <span className="text-green-600">&lt;</span>
               Retain
               <span className="text-green-600">R/ &gt;</span>
@@ -109,7 +109,7 @@ const Login = ({ onLoginSuccess }) => {
           </h1>
           <form
             onSubmit={handlesubmit}
-            className="bg-white/60 flex-1 w-[80%] mt-5 rounded-3xl shadow-xl border-slate-500 border p-8 flex flex-col gap-5 "
+            className="bg-white/60 flex-1 w-full md:w-[80%] mt-5 rounded-3xl shadow-xl border-slate-500 border p-5 sm:p-6 md:p-8 flex flex-col gap-5 "
           >
             <div className="text-2xl font-bold flex justify-center">
               Login/Signup
@@ -139,7 +139,7 @@ const Login = ({ onLoginSuccess }) => {
                 {error}
               </p>
             )}
-            <div className="flex justify-center gap-10">
+            <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-6 md:gap-10">
               <button
                 type="submit"
                 disabled={loading}

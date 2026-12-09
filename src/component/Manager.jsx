@@ -186,7 +186,7 @@ const Manager = ({ user, token, onLogout }) => {
         </p>
 
         {/* Glassmorphism Card for Inputs */}
-        <div className="bg-white/30 backdrop-blur-lg border border-white/50 shadow-xl rounded-2xl flex flex-col p-6 text-slate-800 gap-8 items-center max-w-4xl mx-auto">
+        <div className="bg-white/30 backdrop-blur-lg border border-white/50 shadow-xl rounded-2xl flex flex-col p-4 sm:p-6 text-slate-800 gap-5 sm:gap-8 items-center max-w-4xl mx-auto">
           <input
             value={form.site}
             onChange={handlechange}
@@ -196,7 +196,7 @@ const Manager = ({ user, token, onLogout }) => {
             name="site"
             id="site"
           />
-          <div className="flex flex-col md:flex-row w-full gap-8 justify-between">
+          <div className="flex flex-col md:flex-row w-full gap-4 md:gap-8 justify-between">
             <input
               value={form.username}
               onChange={handlechange}
@@ -213,7 +213,7 @@ const Manager = ({ user, token, onLogout }) => {
                 value={form.password}
                 onChange={handlechange}
                 placeholder="Enter Password"
-                className="rounded-full bg-white/40 backdrop-blur-sm border border-white/50 w-full px-4 py-2 shadow-inner focus:outline-none focus:ring-2 focus:ring-green-400/50 placeholder-slate-600 text-slate-800"
+                className="rounded-full bg-white/40 backdrop-blur-sm border border-white/50 w-full px-4 pr-14 py-2 shadow-inner focus:outline-none focus:ring-2 focus:ring-green-400/50 placeholder-slate-600 text-slate-800"
                 name="password"
                 id="password"
               />
@@ -248,8 +248,8 @@ const Manager = ({ user, token, onLogout }) => {
             </div>
           )}
           {passwordarray.length != 0 && (
-            <div className="rounded-xl overflow-hidden shadow-xl border border-white/40 backdrop-blur-lg bg-white/20 mb-10">
-              <table className="table-auto w-full">
+            <div className="rounded-xl overflow-x-auto shadow-xl border border-white/40 backdrop-blur-lg bg-white/20 mb-10">
+              <table className="table-auto w-full min-w-[540px] md:min-w-0">
                 <thead className="bg-white/40 border-b border-white/50 text-slate-800">
                   <tr>
                     <th className="py-3 px-2">Site</th>
@@ -302,7 +302,7 @@ const Manager = ({ user, token, onLogout }) => {
                             </button>
                           </div>
                         </td>
-                        <td className="text-center w-32 py-3 px-2">
+                        <td className="text-center w-32 py-3 px-2 whitespace-nowrap">
                           <span
                             className="cursor-pointer mx-2 font-medium hover:text-green-800"
                             onClick={() => {
