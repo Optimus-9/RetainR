@@ -6,7 +6,9 @@ RetainR lets users create accounts and manage their own password vaults through 
 
 The initial UI and single-user CRUD concept were inspired by **CodeWithHarry's PassOP tutorial**. RetainR extends that foundation with a redesigned backend, multi-user authentication, security controls, and serverless deployment configuration.
 
-<!-- Add your live Vercel URL here once deployment is verified. -->
+## Live Demo
+
+[Launch RetainR](https://retainr-theta.vercel.app/)
 
 ## Features
 
