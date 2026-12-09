@@ -129,7 +129,7 @@ RetainR is configured to use a single Vercel project for the frontend and server
 
 1. Import the GitHub repository into Vercel.
 2. Select Vite, with `npm run build` as the build command and `dist` as the output directory.
-3. Add `MONGO_URI`, `JWT_SECRET`, and `VAULT_SECRET` as server-side environment variables.
+3. Add `MONGO_URI` and`JWT_SECRET` as server-side environment variables.
 4. Configure MongoDB Atlas network access and database permissions for the deployment.
 5. Deploy and test signup, login, vault operations, and cross-user isolation using dummy credentials.
 
